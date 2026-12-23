@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme {
+  /* Exact color palette sampled directly from the "A Tantastic Christmas" EP cover art */
+  --color-paper: #fde9be;
+  --color-paper-light: #ffecc3;
+  --color-paper-speck: #fae1a9;
+  --color-paper-deep: #eed196;
+
+  --color-ink: #08034b;
+  --color-ink-photo: #171250;
+  --color-ink-muted: #3e3661;
+
+  --color-amber: #f19c29;
+  --color-amber-deep: #d68113;
+  --color-cream-display: #ffe8bd;
+
+  --font-brush: "Caveat Brush", cursive;
+  --font-deco: "Limelight", display, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(circle at 14% 18%, rgba(255, 236, 195, 0.92) 0%, transparent 44%),
+      radial-gradient(circle at 86% 12%, rgba(250, 225, 169, 0.78) 0%, transparent 40%),
+      radial-gradient(circle at 50% 85%, rgba(241, 156, 41, 0.08) 0%, transparent 50%);
+    color: var(--color-ink);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-amber);
+    color: var(--color-ink);
+  }
+}
+
+/* Real analog film/paper grain cycling through Rafael's uploaded grain textures */
+@keyframes analog-grain-cycle {
+  0%,
+  24.9% {
+    background-image: url('./assets/grain/grain-1.png');
+    background-position: 0 0;
+  }
+  25%,
+  49.9% {
+    background-image: url('./assets/grain/grain-2.png');
+    background-position: 84px -48px;
+  }
+  50%,
+  74.9% {
+    background-image: url('./assets/grain/grain-3.png');
+    background-position: -62px 72px;
+  }
+  75%,
+  100% {
+    background-image: url('./assets/grain/grain-4.png');
+    background-position: 36px 28px;
+  }
+}
+
+.film-grain-overlay {
+  background-image: url('./assets/grain/grain-1.png');
+  background-repeat: repeat;
+  background-size: 520px 520px;
+  animation: analog-grain-cycle 0.85s steps(1) infinite;
+}
+
+/* Vinyl spin animation with smooth pause/reduced-motion handling */
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl-spin {
+  animation: vinyl-spin 14s linear infinite;
+}
+
+.animate-vinyl-spin-fast {
+  animation: vinyl-spin 6s linear infinite;
+}
+
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes tree-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate3d(var(--flake-drift, 20px), 56vh, 0) rotate(calc(var(--tree-spin, 180deg) * 0.55));
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(calc(var(--flake-drift, 20px) * -0.4), 112vh, 0) rotate(var(--tree-spin, 180deg));
+    opacity: 0;
+  }
+}
+
+.animate-tree-fall {
+  animation-name: tree-fall;
+  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+
+.eq-bar-1 {
+  animation: eq-bar 0.85s ease-in-out infinite;
+}
+.eq-bar-2 {
+  animation: eq-bar 0.65s ease-in-out 0.18s infinite;
+}
+.eq-bar-3 {
+  animation: eq-bar 0.95s ease-in-out 0.34s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .film-grain-overlay,
+  .animate-vinyl-spin,
+  .animate-vinyl-spin-fast,
+  .animate-tree-fall,
+  .eq-bar-1,
+  .eq-bar-2,
+  .eq-bar-3 {
+    animation: none !important;
+  }
+}
