@@ -1,4 +1,11 @@
-import { siApplemusic, siSpotify, siYoutube } from 'simple-icons'
+import {
+  siApplemusic,
+  siDeezer,
+  siSpotify,
+  siTiktok,
+  siYoutube,
+  siYoutubemusic,
+} from 'simple-icons'
 import type { PlatformId } from '../data/epData'
 
 interface PlatformIconProps {
@@ -9,7 +16,10 @@ interface PlatformIconProps {
 const ICON_MAP = {
   spotify: siSpotify,
   apple: siApplemusic,
+  youtubeMusic: siYoutubemusic,
   youtube: siYoutube,
+  deezer: siDeezer,
+  tiktok: siTiktok,
 } as const
 
 export function PlatformIcon({

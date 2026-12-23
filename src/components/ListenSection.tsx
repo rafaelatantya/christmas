@@ -27,7 +27,7 @@ export function ListenSection() {
             Listen on
           </motion.h2>
 
-          <div className="mt-9 sm:mt-11 grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-5">
+          <div className="mt-9 sm:mt-11 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
             {STREAMING_PLATFORMS.map((platform, idx) => (
               <motion.a
                 key={platform.id}
@@ -36,13 +36,13 @@ export function ListenSection() {
                 rel="noopener noreferrer"
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
+                viewport={{ once: true, amount: 0.2 }}
                 transition={{
-                  duration: 0.48,
-                  delay: idx * 0.08,
+                  duration: 0.4,
+                  delay: idx * 0.05,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="group flex items-center justify-center gap-3 rounded-full border border-ink/20 bg-ink px-7 py-4 text-base font-semibold text-paper shadow-[0_14px_30px_-12px_rgba(8,3,75,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-ink-photo hover:shadow-[0_18px_36px_-12px_rgba(8,3,75,0.45)] active:scale-[0.97] whitespace-nowrap"
+                className="group flex items-center justify-center gap-3 rounded-full border border-ink/20 bg-ink px-6 py-4 text-base font-semibold text-paper shadow-[0_14px_30px_-12px_rgba(8,3,75,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-ink-photo hover:shadow-[0_18px_36px_-12px_rgba(8,3,75,0.45)] active:scale-[0.97] whitespace-nowrap"
               >
                 <PlatformIcon
                   platform={platform.id}

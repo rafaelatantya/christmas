@@ -1,4 +1,10 @@
-export type PlatformId = 'spotify' | 'apple' | 'youtube'
+export type PlatformId =
+  | 'spotify'
+  | 'apple'
+  | 'youtubeMusic'
+  | 'youtube'
+  | 'deezer'
+  | 'tiktok'
 
 export interface StreamingPlatform {
   id: PlatformId
@@ -28,8 +34,23 @@ export const STREAMING_PLATFORMS: StreamingPlatform[] = [
     url: 'https://music.apple.com/id/album/a-tantastic-christmas-ep/6850330117',
   },
   {
+    id: 'youtubeMusic',
+    name: 'YouTube Music',
+    url: 'https://music.youtube.com/playlist?list=OLAK5uy_lUdBEva2siBmcayu8XBn-dbNcIva059kY',
+  },
+  {
     id: 'youtube',
     name: 'YouTube',
     url: 'https://www.youtube.com/watch?v=QxdOhiVHA58&list=OLAK5uy_lKo-EHmol7wpOqpxrxdq4gLkUj20exsiE',
+  },
+  {
+    id: 'deezer',
+    name: 'Deezer',
+    url: 'https://www.deezer.com/us/album/1175008441',
+  },
+  {
+    id: 'tiktok',
+    name: 'TikTok',
+    url: 'https://www.tiktok.com/@atantya',
   },
 ]
