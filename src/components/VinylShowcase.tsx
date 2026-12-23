@@ -13,12 +13,14 @@ interface VinylShowcaseProps {
   burstCount: number
 }
 
-const steppedEase = (frames: number) => (t: number) =>
-  t >= 1 ? 1 : Math.floor(t * frames) / frames
+const stepped15 = (durationSec: number) => {
+  const frames = Math.max(2, Math.round(durationSec * 15))
+  return (t: number) => (t >= 1 ? 1 : Math.floor(t * frames) / frames)
+}
 
 /**
  * Interactive 3D Lenticular EP Cover + Playing Turntable Vinyl + Default Christmas Tree Pop-Up:
- * Uses a tactile ~18-24fps stop-motion / hand-drawn boil cadence.
+ * Quantized to a natural 15fps stop-motion cadence.
  */
 export function VinylShowcase({
   onTriggerTreeRain,
@@ -86,22 +88,22 @@ export function VinylShowcase({
         aria-hidden="true"
         initial={
           prefersReducedMotion
-            ? { opacity: 1, y: 0, scale: 1 }
+            ? { opacity: 1, y: 0, scale: 1, rotate: -4 }
             : burstCount > 0
-              ? { opacity: 1, y: -14, scale: 1.14 }
-              : { opacity: 0, y: 42, scale: 0.6 }
+              ? { opacity: 1, y: -12, scale: 1.12, rotate: -7 }
+              : { opacity: 0, y: 42, scale: 0.65, rotate: -8 }
         }
-        animate={{ opacity: 1, y: 0, scale: 1 }}
+        animate={{ opacity: 1, y: 0, scale: 1, rotate: -4 }}
         transition={{
-          duration: 0.34,
-          ease: steppedEase(7),
+          duration: 0.4,
+          ease: stepped15(0.4),
           delay: burstCount === 0 ? 0.55 : 0,
         }}
         className="pointer-events-none absolute -top-16 sm:-top-[5.5rem] left-4 sm:left-6 z-[5] w-24 sm:w-28"
       >
         <svg
           viewBox="0 0 120 132"
-          className="animate-tree-boil w-full h-auto drop-shadow-[0_10px_16px_rgba(8,3,75,0.22)] overflow-visible"
+          className="w-full h-auto drop-shadow-[0_10px_16px_rgba(8,3,75,0.22)] overflow-visible"
         >
           <motion.path
             d="M60 4 L64.5 15 L76 15.8 L67.2 23.2 L70 34.5 L60 28.2 L50 34.5 L52.8 23.2 L44 15.8 L55.5 15 Z"
@@ -112,12 +114,12 @@ export function VinylShowcase({
             animate={
               prefersReducedMotion
                 ? undefined
-                : { scale: [1, 1.15, 1], rotate: [-6, 8, -6] }
+                : { scale: [1, 1.12, 1], rotate: [-4, 5, -4] }
             }
             transition={{
-              duration: 1.6,
+              duration: 1.8,
               repeat: Infinity,
-              ease: steppedEase(4),
+              ease: stepped15(0.3),
             }}
             style={{ transformOrigin: '60px 20px' }}
           />
@@ -155,13 +157,13 @@ export function VinylShowcase({
               animate={
                 prefersReducedMotion
                   ? undefined
-                  : { opacity: [0.4, 1, 0.4], scale: [0.85, 1.2, 0.85] }
+                  : { opacity: [0.45, 1, 0.45], scale: [0.9, 1.15, 0.9] }
               }
               transition={{
-                duration: 1.2,
+                duration: 1.4,
                 delay: dot.delay,
                 repeat: Infinity,
-                ease: steppedEase(3),
+                ease: stepped15(0.25),
               }}
               style={{ transformOrigin: `${dot.cx}px ${dot.cy}px` }}
             />
@@ -179,8 +181,8 @@ export function VinylShowcase({
           opacity: isOut ? 1 : 0,
         }}
         transition={{
-          duration: 0.55,
-          ease: steppedEase(11),
+          duration: 0.6,
+          ease: stepped15(0.6),
         }}
         onClick={onTriggerTreeRain}
         className="absolute top-1/2 right-3 sm:right-5 -translate-y-1/2 w-[66%] sm:w-[68%] aspect-square rounded-full cursor-pointer"
@@ -238,8 +240,8 @@ export function VinylShowcase({
             rotate: isPlaying ? 18 : -10,
           }}
           transition={{
-            duration: 0.4,
-            ease: steppedEase(8),
+            duration: 0.47,
+            ease: stepped15(0.47),
           }}
         >
           <path

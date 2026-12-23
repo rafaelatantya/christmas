@@ -3,23 +3,33 @@ import { useEffect, useState } from 'react'
 
 type AnimStage = 'fantastic' | 'scribble' | 'tantastic'
 
-/** Quantizes a 0..1 progress value into discrete stop-motion frames (hand-drawn 18-24fps feel) */
-const steppedEase = (frames: number) => (t: number) =>
-  t >= 1 ? 1 : Math.floor(t * frames) / frames
+/** Quantizes a 0..1 animation progress to discrete 15fps frames */
+const stepped15 = (durationSec: number) => {
+  const frames = Math.max(2, Math.round(durationSec * 15))
+  return (t: number) => (t >= 1 ? 1 : Math.floor(t * frames) / frames)
+}
 
-/** Overshooting drop-in curve quantized to ~20fps stop-motion frames */
-const steppedDropBounce = (t: number) => {
-  const q = t >= 1 ? 1 : Math.floor(t * 7) / 7
-  // Classic hand-drawn overshoot bounce
-  const c1 = 1.9
+/** Natural ease-out quantized to 15fps so the brush feels genuinely hand-drawn */
+const naturalBrush15 = (durationSec: number) => {
+  const frames = Math.max(3, Math.round(durationSec * 15))
+  return (t: number) => {
+    const q = t >= 1 ? 1 : Math.floor(t * frames) / frames
+    return 1 - Math.pow(1 - q, 2)
+  }
+}
+
+/** Gentle settling drop for the handwritten "T" at 15fps */
+const naturalDrop15 = (t: number) => {
+  const q = t >= 1 ? 1 : Math.floor(t * 6) / 6
+  const c1 = 1.2
   const c3 = c1 + 1
   return 1 + c3 * Math.pow(q - 1, 3) + c1 * Math.pow(q - 1, 2)
 }
 
 /**
- * Auto-looping hand-drawn kinetic EP title (~18-24fps stop-motion feel + subtle ink boil):
- * "A Fantastic Christmas" -> sketchy marigold brush strokes cross out "F" ->
- * navy "T" wearing a mini Santa hat drops in frame-by-frame -> repeats smoothly.
+ * Natural 15fps handwritten EP title:
+ * "A Fantastic Christmas" stays steady like real ink on paper;
+ * unhurried marigold brush strokes cross out "F" at 15fps, then "T" (with Santa hat) lands above it.
  */
 export function TantasticTitle() {
   const prefersReducedMotion = useReducedMotion()
@@ -37,9 +47,12 @@ export function TantasticTitle() {
 
     const runCycle = () => {
       setStage('fantastic')
+      // Hold "A Fantastic" cleanly (~1.1s), then slowly scribble across "F" (~1.15s)
       const t1 = window.setTimeout(() => setStage('scribble'), 1100)
-      const t2 = window.setTimeout(() => setStage('tantastic'), 1640)
-      const t3 = window.setTimeout(runCycle, 4050)
+      // Drop "T" naturally right after the 3rd brush stroke finishes
+      const t2 = window.setTimeout(() => setStage('tantastic'), 2300)
+      // Let "A Tantastic" rest cleanly before looping again
+      const t3 = window.setTimeout(runCycle, 5200)
       timers = [t1, t2, t3]
     }
 
@@ -56,82 +69,70 @@ export function TantasticTitle() {
   return (
     <div className="select-none">
       <h1 className="flex flex-col items-center lg:items-start">
-        {/* Top handwritten Caveat Brush line with subtle ink-boil animation */}
+        {/* Static inked "A Fantastic" — only the brush scribble and "T" animate */}
         <span className="font-brush relative inline-flex items-baseline text-[3.35rem] sm:text-[4.8rem] lg:text-[5.4rem] xl:text-[5.9rem] leading-[0.95] text-ink pt-[1.16em] pb-1">
-          <span className="animate-hand-boil mr-[0.2em] inline-block">A</span>
+          <span className="mr-[0.2em]">A</span>
 
-          {/* F slot with stepped hand-drawn marigold scribble + stepped dropping Santa-hat T */}
           <span className="relative inline-block">
+            {/* Handwritten "T" with mini Santa hat dropping naturally at 15fps */}
             <motion.span
               aria-hidden="true"
               initial={false}
               animate={
                 showT
                   ? { opacity: 1, y: 0, scale: 1, rotate: -6 }
-                  : { opacity: 0, y: -44, scale: 1.32, rotate: -18 }
+                  : { opacity: 0, y: -32, scale: 1.18, rotate: -14 }
               }
               transition={
                 showT
-                  ? { duration: 0.34, ease: steppedDropBounce }
-                  : { duration: 0.2, ease: steppedEase(4) }
+                  ? { duration: 0.4, ease: naturalDrop15 }
+                  : { duration: 0.27, ease: stepped15(0.27) }
               }
               className="font-brush absolute left-1/2 -translate-x-1/2 -top-[0.88em] text-[1.06em] leading-none text-ink pointer-events-none"
             >
-              <span className="animate-hand-boil inline-block relative">
-                T
-                {/* Mini hand-drawn Santa hat perched on the T */}
-                <svg
-                  viewBox="0 0 64 46"
-                  aria-hidden="true"
-                  style={{ transform: 'rotate(-10deg)' }}
-                  className="pointer-events-none absolute -top-[0.42em] left-[0.02em] w-[0.68em] h-auto overflow-visible"
-                >
-                  <path
-                    d="M10 34 C 16 14, 34 4, 52 14 C 46 18, 43 24, 42 33 Z"
-                    fill="#f19c29"
-                    stroke="#08034b"
-                    strokeWidth="3.5"
-                    strokeLinejoin="round"
-                  />
-                  <rect
-                    x="6"
-                    y="30"
-                    width="39"
-                    height="10"
-                    rx="5"
-                    fill="#ffecc3"
-                    stroke="#08034b"
-                    strokeWidth="3.2"
-                  />
-                  <circle
-                    cx="54"
-                    cy="16"
-                    r="6"
-                    fill="#ffecc3"
-                    stroke="#08034b"
-                    strokeWidth="3.2"
-                  />
-                </svg>
-              </span>
+              T
+              <svg
+                viewBox="0 0 64 46"
+                aria-hidden="true"
+                style={{ transform: 'rotate(-10deg)' }}
+                className="pointer-events-none absolute -top-[0.42em] left-[0.02em] w-[0.68em] h-auto overflow-visible"
+              >
+                <path
+                  d="M10 34 C 16 14, 34 4, 52 14 C 46 18, 43 24, 42 33 Z"
+                  fill="#f19c29"
+                  stroke="#08034b"
+                  strokeWidth="3.5"
+                  strokeLinejoin="round"
+                />
+                <rect
+                  x="6"
+                  y="30"
+                  width="39"
+                  height="10"
+                  rx="5"
+                  fill="#ffecc3"
+                  stroke="#08034b"
+                  strokeWidth="3.2"
+                />
+                <circle
+                  cx="54"
+                  cy="16"
+                  r="6"
+                  fill="#ffecc3"
+                  stroke="#08034b"
+                  strokeWidth="3.2"
+                />
+              </svg>
             </motion.span>
 
-            <motion.span
-              initial={false}
-              animate={{
-                opacity: isScribbled ? 0.88 : 1,
-                rotate: showT ? -3 : isScribbled ? 2 : 0,
-              }}
-              transition={{ duration: 0.24, ease: steppedEase(4) }}
-              className="relative inline-block"
-            >
-              F
-            </motion.span>
+            {/* Completely steady letter "F" */}
+            <span className="relative inline-block">F</span>
 
-            {/* Sketchy stepped marigold brush scribble (#f19c29) with hand-drawn line boil */}
+            {/* Unhurried, natural 15fps marigold brush scribble (#f19c29) */}
             <svg
               viewBox="0 0 88 112"
               aria-hidden="true"
-              className="animate-hand-boil pointer-events-none absolute -left-[22%] -top-[8%] w-[148%] h-[116%] overflow-visible"
+              className="pointer-events-none absolute -left-[22%] -top-[8%] w-[148%] h-[116%] overflow-visible"
             >
               <motion.path
                 d="M12 36 C 28 24, 48 16, 72 14 C 52 30, 26 44, 8 56"
@@ -148,8 +149,8 @@ export function TantasticTitle() {
                 }
                 transition={
                   isScribbled
-                    ? { duration: 0.22, ease: steppedEase(5) }
-                    : { duration: 0.16, ease: steppedEase(3) }
+                    ? { duration: 0.46, ease: naturalBrush15(0.46) }
+                    : { duration: 0.27, ease: stepped15(0.27) }
                 }
               />
               <motion.path
@@ -167,8 +168,12 @@ export function TantasticTitle() {
                 }
                 transition={
                   isScribbled
-                    ? { duration: 0.22, delay: 0.15, ease: steppedEase(5) }
-                    : { duration: 0.16, ease: steppedEase(3) }
+                    ? {
+                        duration: 0.46,
+                        delay: 0.36,
+                        ease: naturalBrush15(0.46),
+                      }
+                    : { duration: 0.27, ease: stepped15(0.27) }
                 }
               />
               <motion.path
@@ -186,8 +191,12 @@ export function TantasticTitle() {
                 }
                 transition={
                   isScribbled
-                    ? { duration: 0.2, delay: 0.3, ease: steppedEase(5) }
-                    : { duration: 0.16, ease: steppedEase(3) }
+                    ? {
+                        duration: 0.44,
+                        delay: 0.72,
+                        ease: naturalBrush15(0.44),
+                      }
+                    : { duration: 0.27, ease: stepped15(0.27) }
                 }
               />
             </svg>

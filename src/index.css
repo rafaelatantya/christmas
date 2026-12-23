@@ -78,46 +78,7 @@
   animation: analog-grain-cycle 0.85s steps(1) infinite;
 }
 
-/* Hand-drawn subtle line-boil wiggle (classic ~8-10fps inked paper feel) */
-@keyframes hand-boil {
-  0%,
-  33.2% {
-    transform: translate3d(0px, 0px, 0) rotate(-0.6deg);
-  }
-  33.3%,
-  66.5% {
-    transform: translate3d(0.7px, -0.6px, 0) rotate(0.5deg);
-  }
-  66.6%,
-  100% {
-    transform: translate3d(-0.6px, 0.5px, 0) rotate(-0.3deg);
-  }
-}
-
-.animate-hand-boil {
-  animation: hand-boil 0.36s steps(1) infinite;
-}
-
-@keyframes hand-boil-slow {
-  0%,
-  33.2% {
-    transform: rotate(-4deg) translate3d(0px, 0px, 0);
-  }
-  33.3%,
-  66.5% {
-    transform: rotate(-2.5deg) translate3d(0.8px, -0.8px, 0);
-  }
-  66.6%,
-  100% {
-    transform: rotate(-5.2deg) translate3d(-0.6px, 0.4px, 0);
-  }
-}
-
-.animate-tree-boil {
-  animation: hand-boil-slow 0.42s steps(1) infinite;
-}
-
-/* Vinyl spin stepped to ~18-20fps tactile stop-motion cadence */
+/* Vinyl spin quantized to 15fps (90 frames / 6s = 15fps) */
 @keyframes vinyl-spin {
   from {
     transform: rotate(0deg);
@@ -132,7 +93,7 @@
 }
 
 .animate-vinyl-spin-fast {
-  animation: vinyl-spin 6s steps(108) infinite;
+  animation: vinyl-spin 6s steps(90) infinite;
 }
 
 @keyframes eq-bar {
@@ -145,7 +106,7 @@
   }
 }
 
-/* Stepped ~18-20fps paper-cutout fall for Christmas trees, snow, and music notes */
+/* 15fps paper-cutout fall (~56 steps over ~3.7s = 15fps) */
 @keyframes tree-fall {
   0% {
     transform: translate3d(0, -12vh, 0) rotate(0deg);
@@ -169,7 +130,7 @@
 
 .animate-tree-fall {
   animation-name: tree-fall;
-  animation-timing-function: steps(64);
+  animation-timing-function: steps(56);
   animation-fill-mode: forwards;
   will-change: transform, opacity;
 }
@@ -189,8 +150,6 @@
     scroll-behavior: auto;
   }
   .film-grain-overlay,
-  .animate-hand-boil,
-  .animate-tree-boil,
   .animate-vinyl-spin,
   .animate-vinyl-spin-fast,
   .animate-tree-fall,
